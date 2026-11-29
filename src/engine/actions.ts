@@ -6,7 +6,7 @@ import {
   recomputePoints,
   totalTokens,
 } from './rules';
-import type { Action, Card, GameState, Noble, Player, Tier } from './types';
+import type { Action, Card, GameState, Noble, Player, Tier, TokenColor } from './types';
 import { GEMS, RULES } from './types';
 
 // ---- 불변 업데이트 헬퍼 ----
@@ -52,15 +52,17 @@ function canTakeThree(s: GameState, colors: string[]): boolean {
 
 // ---- 턴 종료 처리 ----
 
-/** 현재 플레이어가 조건을 충족한 귀족 자동 획득 (1명만, 여러이면 첫 번째) */
-function claimNobles(s: GameState): void {
+/** 현재 플레이어가 조건을 충족한 귀족 자동 획득 (1명만, 여러이면 첫 번째). 획득한 귀족 반환 */
+function claimNobles(s: GameState): Noble | null {
   const p = currentPlayer(s);
   const idx = s.nobles.findIndex((n: Noble) => qualifiesForNoble(p, n));
   if (idx >= 0) {
     const [noble] = s.nobles.splice(idx, 1);
     p.nobles.push(noble);
     s.log.push(`${label(p)} 귀족 방문! (+3점)`);
+    return noble;
   }
+  return null;
 }
 
 /** 게임 종료 판정: 라운드가 끝났고(= 다시 human 차례) 15점 이상 존재 시 종료 */
@@ -93,19 +95,20 @@ function label(p: Player): string {
   return p.id === 'human' ? '당신:' : 'AI:';
 }
 
-/** 턴 마무리: 귀족 획득 → 점수 갱신 → (10개 초과 시 반납 대기) → 턴 넘김/종료 */
-function finishTurn(s: GameState): void {
+/** 턴 마무리: 귀족 획득 → 점수 갱신 → (10개 초과 시 반납 대기) → 턴 넘김/종료. 획득 귀족 반환 */
+function finishTurn(s: GameState): Noble | null {
   const p = currentPlayer(s);
-  claimNobles(s);
+  const noble = claimNobles(s);
   p.points = recomputePoints(p);
 
   // 토큰 10개 초과면 반납 대기 상태로 두고 턴을 넘기지 않음
   if (totalTokens(p.tokens) > RULES.MAX_TOKENS) {
     s.pendingDiscard = true;
-    return;
+    return noble;
   }
 
   advanceTurn(s);
+  return noble;
 }
 
 /** 다음 플레이어로 턴 이동 + 종료 판정 */
@@ -125,6 +128,8 @@ export function applyAction(state: GameState, action: Action): GameState {
   if (state.phase === 'finished') return state;
   const s = cloneState(state);
   const p = currentPlayer(s);
+  const actor = p.id;
+  const seq = (state.lastMove?.seq ?? 0) + 1;
 
   switch (action.type) {
     case 'TAKE_THREE': {
@@ -135,6 +140,7 @@ export function applyAction(state: GameState, action: Action): GameState {
         p.tokens[c] += 1;
       }
       s.log.push(`${label(p)} 보석 ${action.colors.length}개 획득`);
+      s.lastMove = { seq, actor, type: 'TAKE_TOKENS', gems: [...action.colors] };
       finishTurn(s);
       return s;
     }
@@ -146,6 +152,7 @@ export function applyAction(state: GameState, action: Action): GameState {
       s.bank[color] -= 2;
       p.tokens[color] += 2;
       s.log.push(`${label(p)} ${gemKo(color)} 2개 획득`);
+      s.lastMove = { seq, actor, type: 'TAKE_TOKENS', gems: [color, color] };
       finishTurn(s);
       return s;
     }
@@ -186,7 +193,12 @@ export function applyAction(state: GameState, action: Action): GameState {
       }
 
       s.log.push(`${label(p)} ${gemKo(card.bonus)} 카드 구매 (+${card.points}점)`);
-      finishTurn(s);
+      const origin =
+        action.from === 'board' && location
+          ? { tier: location.tier, index: location.index }
+          : ('reserved' as const);
+      const gotNoble = finishTurn(s);
+      s.lastMove = { seq, actor, type: 'BUY_CARD', card, gotNoble: gotNoble ?? undefined, origin };
       return s;
     }
 
@@ -195,12 +207,14 @@ export function applyAction(state: GameState, action: Action): GameState {
       if (p.reserved.length >= RULES.MAX_RESERVED) return state;
 
       let card: Card | undefined;
+      let reserveOrigin: { tier: Tier; index: number } | null = null;
       if (action.from === 'board') {
         if (!action.cardId) return state;
         const loc = findOnBoard(s, action.cardId);
         if (!loc) return state;
         card = s.board[loc.tier][loc.index] ?? undefined;
         if (!card) return state;
+        reserveOrigin = { tier: loc.tier, index: loc.index };
         refillSlot(s, loc.tier, loc.index);
       } else {
         // 덱 맨 위 (비공개)
@@ -210,11 +224,22 @@ export function applyAction(state: GameState, action: Action): GameState {
 
       p.reserved.push(card);
       // 골드가 남아 있으면 1개 획득
+      let gotGold = false;
       if (s.bank.gold > 0) {
         s.bank.gold -= 1;
         p.tokens.gold += 1;
+        gotGold = true;
       }
-      s.log.push(`${label(p)} 카드 예약${s.bank.gold >= 0 ? '' : ''}`);
+      s.log.push(`${label(p)} 카드 예약`);
+      s.lastMove = {
+        seq,
+        actor,
+        type: 'RESERVE_CARD',
+        card,
+        gotGold,
+        hidden: action.from === 'deck',
+        origin: reserveOrigin,
+      };
       finishTurn(s);
       return s;
     }
@@ -234,12 +259,15 @@ export function applyAction(state: GameState, action: Action): GameState {
       const excess = totalTokens(p.tokens) - RULES.MAX_TOKENS;
       if (discarded > excess) return state;
 
+      const discardedColors: TokenColor[] = [];
       for (const c of Object.keys(action.discard) as (keyof typeof action.discard)[]) {
         const n = action.discard[c] ?? 0;
         p.tokens[c] -= n;
         s.bank[c] += n;
+        for (let i = 0; i < n; i++) discardedColors.push(c);
       }
       s.log.push(`${label(p)} 토큰 ${discarded}개 반납`);
+      s.lastMove = { seq, actor, type: 'DISCARD', gems: discardedColors };
 
       // 아직 초과 상태면 반납 대기 유지, 10개 이하가 되면 턴 넘김
       if (totalTokens(p.tokens) > RULES.MAX_TOKENS) {

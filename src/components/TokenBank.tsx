@@ -22,6 +22,7 @@ export function TokenBank({ bank, selected, onTap, interactive }: Props) {
           <button
             key={c}
             type="button"
+            data-fly-token={c}
             className={`token ${sel > 0 ? 'token--selected' : ''} ${
               !isGem ? 'token--gold' : ''
             }`}

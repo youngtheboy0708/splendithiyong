@@ -11,7 +11,8 @@ import {
   type GameState,
 } from '../engine';
 
-const AI_DELAY_MS = 650;
+// AI가 수를 두기 전 "고민" 시간. 직전 행동의 배너·모션이 충분히 보이도록 넉넉히 둔다.
+const AI_DELAY_MS = 1400;
 
 export function useGame() {
   const [state, setState] = useState<GameState>(() => createInitialState());

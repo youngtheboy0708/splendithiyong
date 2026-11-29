@@ -84,5 +84,6 @@ export function createInitialState(seed?: number): GameState {
     winner: null,
     log: ['게임 시작! 15점을 먼저 모으세요.'],
     pendingDiscard: false,
+    lastMove: null,
   };
 }

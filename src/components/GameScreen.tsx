@@ -15,7 +15,9 @@ import {
 } from '../engine';
 import { GEM_INFO, GEM_ORDER } from '../ui/theme';
 import { CardBack, CardView } from './CardView';
+import { FlyLayer } from './FlyLayer';
 import { GemIcon } from './GemIcon';
+import { MoveBanner } from './MoveBanner';
 import { NobleRow } from './NobleRow';
 import { PlayerPanel } from './PlayerPanel';
 import { TokenBank } from './TokenBank';
@@ -161,8 +163,14 @@ export function GameScreen({ state, dispatch, aiThinking, isHumanTurn }: Props) 
 
   return (
     <div className="game">
+      {/* 날아가는 모션 오버레이 */}
+      <FlyLayer move={state.lastMove} />
+
       {/* AI 패널 */}
       <PlayerPanel player={ai} title="🤖 AI" active={state.current === 1} compact />
+
+      {/* 행동 배너: 방금 누가 무엇을 했는지 */}
+      <MoveBanner move={state.lastMove} />
 
       {aiThinking && <div className="thinking">AI가 고민 중… 🤔</div>}
 
@@ -175,18 +183,19 @@ export function GameScreen({ state, dispatch, aiThinking, isHumanTurn }: Props) 
           <div key={tier} className="board__tier">
             <CardBack tier={tier} count={state.decks[tier].length} />
             <div className="board__cards">
-              {state.board[tier].map((card, i) =>
-                card ? (
-                  <CardView
-                    key={card.id}
-                    card={card}
-                    affordable={isHumanTurn && canAffordCard(human, card)}
-                    onClick={() => openCard(card, 'board', tier)}
-                  />
-                ) : (
-                  <div key={`empty-${tier}-${i}`} className="card card--empty" />
-                ),
-              )}
+              {state.board[tier].map((card, i) => (
+                <div key={`slot-${tier}-${i}`} data-fly-slot={`${tier}-${i}`}>
+                  {card ? (
+                    <CardView
+                      card={card}
+                      affordable={isHumanTurn && canAffordCard(human, card)}
+                      onClick={() => openCard(card, 'board', tier)}
+                    />
+                  ) : (
+                    <div className="card card--empty" />
+                  )}
+                </div>
+              ))}
             </div>
           </div>
         ))}

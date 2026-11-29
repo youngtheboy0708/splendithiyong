@@ -142,3 +142,68 @@ describe('승리 판정', () => {
     expect(next.winner).toBe('human');
   });
 });
+
+describe('lastMove 기록 (애니메이션용)', () => {
+  it('TAKE_THREE는 획득한 색 목록을 기록', () => {
+    const s = createInitialState(1);
+    const next = applyAction(s, { type: 'TAKE_THREE', colors: ['emerald', 'ruby', 'onyx'] });
+    expect(next.lastMove).not.toBeNull();
+    expect(next.lastMove!.type).toBe('TAKE_TOKENS');
+    expect(next.lastMove!.actor).toBe('human');
+    if (next.lastMove!.type === 'TAKE_TOKENS') {
+      expect(next.lastMove!.gems).toEqual(['emerald', 'ruby', 'onyx']);
+    }
+  });
+
+  it('TAKE_TWO는 같은 색 2개를 기록', () => {
+    const s = createInitialState(1);
+    const next = applyAction(s, { type: 'TAKE_TWO', color: 'emerald' });
+    if (next.lastMove!.type === 'TAKE_TOKENS') {
+      expect(next.lastMove!.gems).toEqual(['emerald', 'emerald']);
+    }
+  });
+
+  it('seq는 행동마다 단조 증가한다', () => {
+    const s = createInitialState(1);
+    const a = applyAction(s, { type: 'TAKE_THREE', colors: ['emerald', 'ruby', 'onyx'] });
+    // a는 이제 AI(1) 차례. AI가 아무 토큰이나 가져가는 행동
+    const b = applyAction(a, { type: 'TAKE_TWO', color: 'sapphire' });
+    expect(b.lastMove!.seq).toBe(a.lastMove!.seq + 1);
+  });
+
+  it('BUY_CARD는 카드와 출발 슬롯(origin)을 기록', () => {
+    const s = createInitialState(7);
+    const target = s.board[1].find(Boolean) as Card;
+    const p = s.players[0];
+    for (const g of ['emerald', 'sapphire', 'ruby', 'diamond', 'onyx'] as const) {
+      p.tokens[g] = target.cost[g];
+    }
+    const next = applyAction(s, { type: 'BUY_CARD', cardId: target.id, from: 'board' });
+    expect(next.lastMove!.type).toBe('BUY_CARD');
+    if (next.lastMove!.type === 'BUY_CARD') {
+      expect(next.lastMove!.card.id).toBe(target.id);
+      expect(next.lastMove!.origin).not.toBe('reserved');
+      expect(next.lastMove!.origin).toMatchObject({ tier: 1 });
+    }
+  });
+
+  it('RESERVE_CARD(보드)는 출발 슬롯을, 덱 예약은 hidden=true를 기록', () => {
+    const s = createInitialState(7);
+    const target = s.board[2].find(Boolean) as Card;
+    const fromBoard = applyAction(s, {
+      type: 'RESERVE_CARD',
+      cardId: target.id,
+      from: 'board',
+      tier: 2,
+    });
+    if (fromBoard.lastMove!.type === 'RESERVE_CARD') {
+      expect(fromBoard.lastMove!.hidden).toBe(false);
+      expect(fromBoard.lastMove!.origin).toMatchObject({ tier: 2 });
+    }
+    const fromDeck = applyAction(s, { type: 'RESERVE_CARD', from: 'deck', tier: 3 });
+    if (fromDeck.lastMove!.type === 'RESERVE_CARD') {
+      expect(fromDeck.lastMove!.hidden).toBe(true);
+      expect(fromDeck.lastMove!.origin).toBeNull();
+    }
+  });
+});
