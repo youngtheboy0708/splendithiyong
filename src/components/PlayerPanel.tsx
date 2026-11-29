@@ -12,7 +12,10 @@ interface Props {
 
 export function PlayerPanel({ player, title, active, compact }: Props) {
   return (
-    <div className={`panel ${active ? 'panel--active' : ''} ${compact ? 'panel--compact' : ''}`}>
+    <div
+      data-fly-dest={player.id}
+      className={`panel ${active ? 'panel--active' : ''} ${compact ? 'panel--compact' : ''}`}
+    >
       <div className="panel__header">
         <span className="panel__title">{title}</span>
         <span className="panel__score">⭐ {player.points}</span>

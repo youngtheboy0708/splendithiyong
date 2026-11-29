@@ -58,6 +58,34 @@ export interface TierMap<T> {
   3: T;
 }
 
+/**
+ * 마지막으로 적용된 행동의 구조화된 서술.
+ * UI가 "누가 무엇을 했는지"를 읽어 배너/모션을 그리는 데 사용한다.
+ * seq는 같은 행동이 연속돼도 애니메이션을 다시 트리거하기 위한 단조 증가 카운터.
+ */
+export type LastMove =
+  | { seq: number; actor: PlayerId; type: 'TAKE_TOKENS'; gems: Gem[] } // 획득한 보석 목록(2개면 같은 색 2개)
+  | {
+      seq: number;
+      actor: PlayerId;
+      type: 'BUY_CARD';
+      card: Card;
+      gotNoble?: Noble;
+      // 카드가 출발한 위치. 보드 구매면 슬롯(티어/인덱스), 예약 카드 구매면 'reserved'
+      origin: { tier: Tier; index: number } | 'reserved';
+    }
+  | {
+      seq: number;
+      actor: PlayerId;
+      type: 'RESERVE_CARD';
+      card: Card;
+      gotGold: boolean;
+      hidden: boolean;
+      // 공개 카드 예약이면 출발 슬롯, 덱 예약이면 null (덱 더미에서 출발)
+      origin: { tier: Tier; index: number } | null;
+    }
+  | { seq: number; actor: PlayerId; type: 'DISCARD'; gems: TokenColor[] };
+
 /** 게임 전체 상태 */
 export interface GameState {
   players: Player[]; // [0]=human, [1]=ai (턴 순서)
@@ -72,6 +100,7 @@ export interface GameState {
   log: string[]; // 행동 로그
   // 턴 종료 전, 토큰 10개 초과로 반납이 필요한 상태를 나타냄
   pendingDiscard: boolean;
+  lastMove: LastMove | null; // 방금 적용된 행동 (애니메이션용)
 }
 
 /** 플레이어가 수행할 수 있는 행동 */

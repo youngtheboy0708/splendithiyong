@@ -15,6 +15,7 @@ export function CardView({ card, affordable, onClick, faded }: Props) {
   return (
     <button
       type="button"
+      data-fly-card={card.id}
       className={`card ${affordable ? 'card--affordable' : ''} ${faded ? 'card--faded' : ''}`}
       style={{ ['--card-accent' as string]: info.color, ['--card-deep' as string]: info.deep }}
       onClick={onClick}
@@ -39,7 +40,7 @@ export function CardView({ card, affordable, onClick, faded }: Props) {
 /** 뒷면(덱) 카드 */
 export function CardBack({ tier, count }: { tier: 1 | 2 | 3; count: number }) {
   return (
-    <div className={`card card--back card--tier${tier}`}>
+    <div className={`card card--back card--tier${tier}`} data-fly-deck={tier}>
       <span className="card-back__tier">{'●'.repeat(tier)}</span>
       <span className="card-back__count">{count}</span>
     </div>
