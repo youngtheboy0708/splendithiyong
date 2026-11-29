@@ -322,10 +322,19 @@
   gap: 6px;
   flex: 1;
 }
+/* 모션용 슬롯 래퍼 — grid 셀을 차지하고 내부 카드가 셀을 꽉 채우게 한다 */
+.board__slot {
+  display: block;
+  min-width: 0;
+}
+.board__slot > .card {
+  width: 100%;
+}
 
 /* ---------- 카드 ---------- */
 .card {
   position: relative;
+  width: 100%;
   aspect-ratio: 3 / 4;
   border-radius: 12px;
   border: 2px solid var(--card-deep, #ccc);

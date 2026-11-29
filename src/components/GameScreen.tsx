@@ -2,15 +2,21 @@
 import { useMemo, useState } from 'react';
 import {
   canAffordCard,
+  canConfirmSelection,
   computePayment,
+  emptySelection,
+  hasPair as selHasPair,
+  selectionKinds,
+  selectionTotal,
+  tapSelection,
   totalTokens,
   type Action,
   type Card,
   type Gem,
   type GameState,
+  type Selection,
   type Tier,
   type TokenColor,
-  GEMS,
   RULES,
 } from '../engine';
 import { GEM_INFO, GEM_ORDER } from '../ui/theme';
@@ -31,18 +37,10 @@ interface Props {
 
 type CardMenu = { card: Card; from: 'board' | 'reserved'; tier: Tier } | null;
 
-const emptySel = (): Record<Gem, number> => ({
-  emerald: 0,
-  sapphire: 0,
-  ruby: 0,
-  diamond: 0,
-  onyx: 0,
-});
-
 export function GameScreen({ state, dispatch, aiThinking, isHumanTurn }: Props) {
   const human = state.players[0];
   const ai = state.players[1];
-  const [sel, setSel] = useState<Record<Gem, number>>(emptySel);
+  const [sel, setSel] = useState<Selection>(emptySelection);
   const [cardMenu, setCardMenu] = useState<CardMenu>(null);
   const [discard, setDiscard] = useState<Record<TokenColor, number>>({
     emerald: 0,
@@ -53,43 +51,17 @@ export function GameScreen({ state, dispatch, aiThinking, isHumanTurn }: Props) 
     gold: 0,
   });
 
-  const selTotal = GEMS.reduce((n, g) => n + sel[g], 0);
-  const selKinds = GEMS.filter((g) => sel[g] > 0);
-  const hasPair = selKinds.some((g) => sel[g] === 2);
+  const selTotal = selectionTotal(sel);
+  const selKinds = selectionKinds(sel);
+  const hasPair = selHasPair(sel);
 
-  // 토큰 선택 규칙: 서로 다른 3개 or 같은 색 2개
+  // 토큰 탭 → 순수 함수로 다음 선택 상태 계산
   function tapToken(color: Gem) {
-    setSel((prev) => {
-      const next = { ...prev };
-      const current = next[color];
-      const kinds = GEMS.filter((g) => next[g] > 0);
-      const total = GEMS.reduce((n, g) => n + next[g], 0);
-
-      // 이미 2개 선택된 색을 다시 누르면 해제
-      if (current === 2) {
-        next[color] = 0;
-        return next;
-      }
-      // 같은 색 2번째: 뱅크에 4개 이상이고 그 색만 선택된 경우만
-      if (current === 1) {
-        if (state.bank[color] >= RULES.TAKE_TWO_MIN_BANK && kinds.length === 1) {
-          next[color] = 2;
-          return next;
-        }
-        // 조건 안 되면 해제
-        next[color] = 0;
-        return next;
-      }
-      // 새 색 추가: 최대 3종, 이미 2개 페어가 있으면 불가
-      if (total >= 3 || kinds.some((g) => next[g] === 2)) return prev;
-      if (state.bank[color] - next[color] <= 0) return prev;
-      next[color] = 1;
-      return next;
-    });
+    setSel((prev) => tapSelection(prev, color, state.bank));
   }
 
   function clearSel() {
-    setSel(emptySel());
+    setSel(emptySelection());
   }
 
   function confirmTakeTokens() {
@@ -103,17 +75,10 @@ export function GameScreen({ state, dispatch, aiThinking, isHumanTurn }: Props) 
   }
 
   // 토큰 선택 확정 가능 여부
-  const canConfirmTokens = useMemo(() => {
-    if (!isHumanTurn) return false;
-    if (hasPair) return selTotal === 2;
-    if (selTotal === 3) return true;
-    // 3개 미만인데 더 가져올 색이 없으면 허용
-    if (selTotal > 0 && selTotal < 3) {
-      const available = GEMS.filter((g) => state.bank[g] - sel[g] > 0).length;
-      return available === 0;
-    }
-    return false;
-  }, [isHumanTurn, hasPair, selTotal, sel, state.bank]);
+  const canConfirmTokens = useMemo(
+    () => isHumanTurn && canConfirmSelection(sel, state.bank),
+    [isHumanTurn, sel, state.bank],
+  );
 
   function openCard(card: Card, from: 'board' | 'reserved', tier: Tier) {
     if (!isHumanTurn) return;
@@ -184,7 +149,11 @@ export function GameScreen({ state, dispatch, aiThinking, isHumanTurn }: Props) 
             <CardBack tier={tier} count={state.decks[tier].length} />
             <div className="board__cards">
               {state.board[tier].map((card, i) => (
-                <div key={`slot-${tier}-${i}`} data-fly-slot={`${tier}-${i}`}>
+                <div
+                  key={`slot-${tier}-${i}`}
+                  className="board__slot"
+                  data-fly-slot={`${tier}-${i}`}
+                >
                   {card ? (
                     <CardView
                       card={card}

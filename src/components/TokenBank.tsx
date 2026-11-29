@@ -18,6 +18,9 @@ export function TokenBank({ bank, selected, onTap, interactive }: Props) {
         const isGem = c !== 'gold';
         const sel = isGem ? selected[c as Gem] : 0;
         const remaining = bank[c] - sel;
+        // 이미 선택된 토큰은 해제(토글)를 위해 항상 눌러야 하므로 sel>0이면 활성.
+        // 비활성은 "선택도 없고 남은 것도 없을 때" 또는 골드/비인터랙티브.
+        const disabled = !interactive || !isGem || (sel === 0 && remaining <= 0);
         return (
           <button
             key={c}
@@ -26,7 +29,7 @@ export function TokenBank({ bank, selected, onTap, interactive }: Props) {
             className={`token ${sel > 0 ? 'token--selected' : ''} ${
               !isGem ? 'token--gold' : ''
             }`}
-            disabled={!interactive || !isGem || remaining <= 0}
+            disabled={disabled}
             onClick={() => isGem && onTap(c as Gem)}
           >
             <GemIcon color={c} size={30} />
