@@ -1,0 +1,572 @@
+/* 스플렌띠용~ — 귀엽고 캐주얼한 모바일 우선 스타일 */
+
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100%;
+  padding: 12px 12px 28px;
+}
+
+/* ---------- 버튼 ---------- */
+.btn {
+  border: none;
+  border-radius: 16px;
+  padding: 10px 16px;
+  font-weight: 800;
+  font-size: 15px;
+  background: #fff;
+  color: #5b4a3f;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.08);
+  transition: transform 0.06s ease, box-shadow 0.06s ease, opacity 0.2s;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.btn--primary {
+  background: linear-gradient(135deg, #ff8fb1, #ff6b9d);
+  color: #fff;
+  box-shadow: 0 4px 0 #d9477a;
+}
+.btn--primary:active:not(:disabled) {
+  box-shadow: 0 1px 0 #d9477a;
+}
+.btn--ghost {
+  background: transparent;
+  box-shadow: none;
+  color: #8a7a6f;
+}
+.btn--big {
+  font-size: 18px;
+  padding: 14px 28px;
+  border-radius: 22px;
+}
+.btn--mini {
+  padding: 6px 12px;
+  font-size: 14px;
+  border-radius: 12px;
+}
+
+/* ---------- 시작 화면 ---------- */
+.start {
+  text-align: center;
+  padding-top: 12vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.start__gems {
+  display: flex;
+  gap: 4px;
+  animation: bob 2.5s ease-in-out infinite;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.start__title {
+  font-size: 40px;
+  margin: 0;
+  color: #ff5e8a;
+  text-shadow: 2px 3px 0 #fff, 4px 6px 0 rgba(255, 94, 138, 0.2);
+}
+.start__subtitle {
+  margin: 0;
+  color: #7a6a5f;
+  font-weight: 700;
+}
+.start__rules {
+  list-style: none;
+  padding: 16px 20px;
+  margin: 10px 0 0;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 18px;
+  text-align: left;
+  color: #6a5a4f;
+  font-weight: 700;
+  line-height: 2;
+}
+
+/* ---------- 패널 ---------- */
+.panel {
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 18px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+.panel--active {
+  border-color: #ffb13d;
+  box-shadow: 0 0 0 3px rgba(255, 177, 61, 0.2);
+}
+.panel--compact {
+  padding: 8px 10px;
+}
+.panel__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+  color: #5b4a3f;
+}
+.panel__score {
+  color: #ff8a00;
+}
+.panel__row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.panel__gem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.panel__bonus {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #fff;
+  font-size: 13px;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+.panel__bonus--gold {
+  background: #fff6d6;
+}
+.panel__tokencount {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6a5a4f;
+}
+.panel__meta {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #8a7a6f;
+  font-weight: 700;
+}
+
+/* ---------- AI 생각 중 ---------- */
+.thinking {
+  text-align: center;
+  font-weight: 800;
+  color: #ff8a00;
+  padding: 4px;
+  animation: pulse 1s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+/* ---------- 귀족 ---------- */
+.nobles {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.noble {
+  flex: 0 0 auto;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fef3c7, #fcd9a8);
+  border: 2px solid #e8c07d;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.noble__points {
+  font-size: 11px;
+  font-weight: 800;
+  color: #b8860b;
+}
+.noble__req {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.noble__req-item {
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+.nobles__empty {
+  font-size: 12px;
+  color: #8a7a6f;
+  font-weight: 700;
+}
+
+/* ---------- 보드 ---------- */
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.board__tier {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.board__cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  flex: 1;
+}
+
+/* ---------- 카드 ---------- */
+.card {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+  border: 2px solid var(--card-deep, #ccc);
+  background: linear-gradient(160deg, #ffffff 0%, var(--card-accent, #eee) 140%);
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+  transition: transform 0.08s, box-shadow 0.2s;
+}
+.card--affordable {
+  box-shadow: 0 0 0 3px #ffd33d, 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+.card--affordable::after {
+  content: '💰';
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  font-size: 14px;
+}
+.card:active {
+  transform: scale(0.96);
+}
+.card--faded {
+  opacity: 0.5;
+}
+.card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.card__points {
+  font-weight: 900;
+  font-size: 18px;
+  color: #5b4a3f;
+  line-height: 1;
+}
+.card__cost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.card__cost-item {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+.card--empty {
+  background: rgba(255, 255, 255, 0.25);
+  border-style: dashed;
+  box-shadow: none;
+}
+.card--back {
+  width: 46px;
+  flex: 0 0 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: linear-gradient(160deg, #7c5cff, #b06bff);
+  border-color: #6a4ad0;
+  color: #fff;
+}
+.card--back.card--tier1 { background: linear-gradient(160deg, #6ac6ff, #5a9bff); border-color:#4a86e0;}
+.card--back.card--tier2 { background: linear-gradient(160deg, #ffc46a, #ff9f5a); border-color:#e08440;}
+.card--back.card--tier3 { background: linear-gradient(160deg, #c77cff, #9b5cff); border-color:#7a4ad0;}
+.card-back__tier {
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.card-back__count {
+  font-weight: 900;
+  font-size: 18px;
+}
+
+/* ---------- 토큰 뱅크 ---------- */
+.bank {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 18px;
+  padding: 10px 8px;
+  margin-bottom: 10px;
+}
+.token {
+  position: relative;
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  transition: transform 0.08s, background 0.2s;
+  flex: 1;
+}
+.token:active:not(:disabled) {
+  transform: scale(0.9);
+}
+.token--selected {
+  background: rgba(255, 211, 61, 0.35);
+  box-shadow: 0 0 0 2px #ffd33d;
+}
+.token:disabled {
+  opacity: 0.45;
+}
+.token__count {
+  font-size: 12px;
+  font-weight: 800;
+  color: #5b4a3f;
+}
+.token__badge {
+  position: absolute;
+  top: -4px;
+  right: -2px;
+  background: #ff6b9d;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 0 5px;
+  border-radius: 10px;
+}
+
+/* ---------- 예약 ---------- */
+.reserved {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  overflow-x: auto;
+}
+.reserved__label {
+  font-weight: 800;
+  color: #8a7a6f;
+  font-size: 13px;
+  flex: 0 0 auto;
+}
+.reserved .card {
+  width: 54px;
+  flex: 0 0 54px;
+}
+
+/* ---------- 행동 바 ---------- */
+.actionbar {
+  position: sticky;
+  bottom: 8px;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(6px);
+  border-radius: 18px;
+  padding: 10px;
+  min-height: 56px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+}
+.actionbar__hint {
+  font-size: 13px;
+  color: #8a7a6f;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ---------- 모달 ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 10;
+}
+.modal__box {
+  background: #fff;
+  border-radius: 22px;
+  padding: 20px;
+  width: 100%;
+  max-width: 340px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  animation: pop 0.15s ease;
+}
+@keyframes pop {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.modal__title {
+  margin: 0 0 12px;
+  color: #5b4a3f;
+  font-size: 18px;
+}
+.modal__desc {
+  margin: 0 0 12px;
+  color: #8a7a6f;
+  font-weight: 700;
+}
+.modal__cost {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.chip {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+.pay {
+  font-weight: 700;
+  color: #4a8a4a;
+  background: #eafaea;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.pay--no {
+  color: #c04a4a;
+  background: #faeaea;
+}
+.modal__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+.modal__actions .btn {
+  flex: 1;
+}
+
+/* ---------- 반납 모달 ---------- */
+.discard-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.discard-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.discard-have {
+  flex: 1;
+  font-weight: 700;
+  color: #8a7a6f;
+  font-size: 13px;
+}
+.discard-n {
+  min-width: 20px;
+  text-align: center;
+  font-weight: 800;
+  color: #5b4a3f;
+}
+
+/* ---------- 덱 예약 ---------- */
+.deck-reserve {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #8a7a6f;
+  font-weight: 700;
+}
+.deck-reserve summary {
+  cursor: pointer;
+  padding: 6px;
+}
+.deck-reserve__btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* ---------- 종료 화면 ---------- */
+.end {
+  text-align: center;
+  padding-top: 14vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.end__emoji {
+  font-size: 64px;
+  animation: bob 2s ease-in-out infinite;
+}
+.end__title {
+  margin: 0;
+  font-size: 34px;
+  color: #ff5e8a;
+}
+.end__scores {
+  display: flex;
+  gap: 12px;
+}
+.end__score {
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 18px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 800;
+  color: #5b4a3f;
+  border: 2px solid transparent;
+}
+.end__score--win {
+  border-color: #ffd33d;
+  box-shadow: 0 0 0 3px rgba(255, 211, 61, 0.3);
+}
+.end__score strong {
+  font-size: 26px;
+  color: #ff8a00;
+}
+.end__score small {
+  font-size: 11px;
+  color: #8a7a6f;
+}
